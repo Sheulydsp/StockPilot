@@ -1,0 +1,12 @@
+.shipping-choice {padding:12px 20px;display:grid;gap:10px;color:#2e3650;font-size:14px}
+.shipping-choice h3 {font-size:15px;margin:0}
+.shipping-choice label {display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px;border:1px solid #dce0ec;border-radius:10px}
+.shipping-choice label:has(:checked) {border-color:#7062dc;background:#f5f4ff}
+.shipping-choice input {accent-color:#5846c8}
+.shipping-choice b {margin-left:auto}
+.shipping-choice small {color:#555f78}
+.delivery-info {display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:12px 0;font-size:14px;color:#4a536e;overflow-wrap:anywhere}
+.delivery-info strong {color:#316155;user-select:text}
+.dispatch {display:flex;align-items:end;flex-wrap:wrap;gap:12px;background:#f6f7fc;border-radius:10px;padding:14px;margin:10px 0}
+.dispatch label {display:grid;gap:6px;flex:1 1 160px;font-size:13px;min-width:0}
+.dispatch input {width:100%;min-width:0;padding:10px;border-radius:8px;border:1px solid #d4daea;font:inherit}

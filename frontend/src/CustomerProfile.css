@@ -1,0 +1,15 @@
+.customer-settings {max-width:980px}
+.customer-settings form {display:grid;gap:16px;margin-top:20px}
+.customer-settings form>.button {justify-self:start}
+.customer-settings label {display:block;min-width:0;font-weight:600}
+.customer-settings input:not([type=checkbox]):not([hidden]),.delivery-form select {
+  display:block;width:100%;min-width:0;margin-top:6px;border:1px solid #d6dcea;
+  border-radius:9px;padding:11px 12px;background:white;color:#21314b;font:inherit;font-weight:400
+}
+.customer-settings .form-row,.saved-places {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.settings-actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.settings-actions h2 {margin:0 auto 0 0}
+.saved-places section {padding:18px;border:1px solid #dfe5ee;border-radius:14px}
+.saved-places section>span {margin-left:10px;font-size:12px;color:#14634b;background:#ddf7ed;border-radius:16px;padding:4px 10px}
+.customer-settings .remove-place,.customer-settings .problem {color:#ae3041}
+.customer-settings .success {color:#117352}

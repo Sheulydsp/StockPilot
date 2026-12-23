@@ -1,0 +1,13 @@
+.factor {max-width:620px}
+.factor p {margin:14px 0;color:#505b73}
+.factor .alert.error {color:#99283a}
+.factor h2 {margin:0}
+.factor-on {color:#187451;background:#def6ed;border-radius:20px;padding:5px 13px}
+.factor form {display:grid;gap:14px;margin-top:18px}
+.factor form p {margin:0}
+.factor form svg {max-width:100%;height:auto;justify-self:center}
+.factor summary {cursor:pointer;color:#5344ba;font-weight:600}
+.factor label {display:grid;gap:6px;font-weight:600}
+.factor input:not([hidden]) {padding:12px;border:1px solid #d3d9e6;border-radius:9px;font:inherit;min-width:0;width:100%}
+.factor-codes {display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:18px;background:#f6f7fc;border-radius:10px;margin:16px 0;text-align:center}
+.factor code {user-select:all;font-size:15px}

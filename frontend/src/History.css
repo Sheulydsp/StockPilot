@@ -1,0 +1,16 @@
+.history-list {scroll-margin-top:12px}
+.history-tools,.pagination.history-pages,.history-pages>div {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.history-tools {padding:13px 18px;align-items:flex-end;border-block:1px solid #edf0f5;background:#fafbfe}
+.history-tools label {display:grid;gap:5px;color:#556078;font-size:12px;min-width:0;flex:1 1 126px}
+.history-tools label:first-child {flex:2 1 184px}
+.history-tools input,.history-tools select,.history-pages select {width:100%;min-width:0;background:white;color:#20283a;border:1px solid #dce0eb;border-radius:7px;height:36px;padding:6px;font:inherit}
+.history-tools .button {height:36px}
+.pagination.history-pages {padding:14px 18px;justify-content:space-between;font-size:12px;color:#556078}
+.history-pages select {width:auto}
+.history-pages .button {padding:7px 9px}
+.history-pages button[aria-current] {color:white;background:#5746c9}
+.history-pages>div {gap:4px}
+.history-pages>div>span {display:inline-flex;align-items:center}
+.history-tabs {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.history-tabs button[aria-pressed=true] {background:#5545c4;color:white}
+.buyer h2 .button {float:right}

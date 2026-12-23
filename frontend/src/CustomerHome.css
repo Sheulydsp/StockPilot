@@ -1,0 +1,55 @@
+.buyer {display:grid;grid-template-columns:minmax(0,1fr);gap:21px;container-type:inline-size;font-size:14px;line-height:1.5;overflow-wrap:anywhere;padding-bottom:25px}
+.buyer-welcome h1 {overflow-wrap:anywhere}
+.buyer h2 {font-size:17px;letter-spacing:-.4px;margin:0 0 13px}
+.buyer small,.buyer p {color:#657189;display:block;font-size:13px;margin:4px 0}
+.buyer-stats,.buyer-pair,.buyer-products {display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.buyer-pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.buyer-box,.buyer-stats button,.buyer-products article {background:white;border-radius:15px;border:1px solid #e3e6ef;padding:20px;box-shadow:0 2px 5px #20386604}
+.buyer-stats button {color:#56617a;text-align:left;font-size:13px;overflow-wrap:anywhere}
+.buyer-stats button:hover,.buyer-products article:hover {border-color:#ab9ff9}
+.buyer-stats strong {display:block;margin-top:10px;color:#19233a;font-size:clamp(20px,3cqw,27px);letter-spacing:-.8px}
+.buyer-stats button:last-child {background:#5241ca;color:white}
+.buyer-stats button:last-child strong {color:white}
+.buyer-tools,.buyer-products article>div:last-child,.buyer-row {display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.buyer-tools h2 {margin:0}
+.buyer-tools input,.buyer-tools select {border:1px solid #dce0ec;color:inherit;border-radius:9px;padding:11px;background:white;font:inherit;max-width:100%}
+.buyer-tools input {flex:1;min-width:min(100%,220px)}
+.buyer-track {background:linear-gradient(115deg,#fff 50%,#f0efff)}
+.buyer-track .buyer-tools:first-child {margin-bottom:12px}
+.buyer-track ol {display:flex;list-style:none;padding:0;margin:24px 0}
+.buyer-track li {position:relative;text-align:center;flex:1;color:#69738a;font-size:clamp(10px,2.4cqw,13px)}
+.buyer-track li:before {display:block;content:'';width:12px;height:12px;border-radius:50%;margin:0 auto 9px;background:#dadee9;position:relative;z-index:1}
+.buyer-track li+li:after {content:'';height:3px;position:absolute;top:5px;width:100%;left:-50%;background:#dadee9}
+.buyer-track li.done {color:#4938b6;font-weight:650}
+.buyer-track li.done:before,.buyer-track li.done:after {background:#6652d9}
+.buyer-track li[aria-current]:before {box-shadow:0 0 0 5px #6854d826}
+.buyer-products article {display:flex;flex-direction:column;padding:13px}
+.buyer-products article>div:last-child {margin-top:auto;padding-top:12px}
+.buyer-art {background:#eeebff;color:#6555bb;border-radius:10px;padding:14px;text-align:center;margin-bottom:12px}
+.buyer-products article:nth-child(3n+2) .buyer-art {background:#e5f6f0;color:#198370}
+.buyer-products article:nth-child(3n) .buyer-art {background:#fff2df;color:#ad622c}
+.buyer-row {color:inherit;background:transparent;border:none;border-top:1px solid #edf0f5;text-align:left;width:100%;padding:12px 0;font-size:13px}
+.buyer-row span {flex:1;min-width:0;overflow-wrap:anywhere}
+.buyer-row i,.buyer-row:hover {color:#5241ca}
+.buyer-cart .checkout {width:100%;max-width:680px}
+@container (max-width:760px) {
+ .buyer-stats,.buyer-products {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .buyer-pair {grid-template-columns:minmax(0,1fr)}
+ .buyer-box,.buyer-stats button {padding:13px}
+}
+@container (max-width:380px) {
+ .buyer-track li {font-size:10px;letter-spacing:-.4px}
+ .buyer-products {grid-template-columns:minmax(0,1fr)}
+}
+.buyer-products article {position:relative}
+.wish-heart {position:absolute;right:21px;top:21px;display:grid;place-items:center;background:white;color:#50566d;border:1px solid #e3e6ef;box-shadow:0 2px 6px #20386612;border-radius:50%;width:40px;height:40px;cursor:pointer}
+.wish-heart:hover,.wish-heart[aria-pressed=true] {color:#ce305a;background:#fff2f6;border-color:#ffd1de}
+.cart-link.button {display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px}
+.cart-link span {border-radius:20px;background:white;color:#5241ca;min-width:22px;padding:2px 6px;font-weight:700}
+.topbar .cart-link {margin-left:auto;flex-shrink:0;min-height:36px;padding:6px 10px;font-size:13px}
+.topbar .cart-link span {margin:0;color:#5241ca}
+.topbar .cart-link + .notification-center {margin-left:8px}
+.empty-basket {text-align:center;padding:clamp(38px,8vw,100px) 16px}
+.empty-basket>svg {box-sizing:content-box;width:38px;height:38px;padding:20px;background:#f2efff;border-radius:50%;color:#5743c9}
+.empty-basket h2 {margin:20px 0 8px;font-size:21px}
+.empty-basket p {color:#616b82;font-size:14px;margin:0 0 24px}

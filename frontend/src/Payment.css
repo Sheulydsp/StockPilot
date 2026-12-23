@@ -1,0 +1,5 @@
+.test-payment {margin:12px 0;border-radius:10px;padding:12px 15px;background:#f3f2ff;color:#493ab3;font-size:13px;overflow-wrap:anywhere}
+.test-payment small {margin-left:10px;color:#495670}
+.test-payment p {font-size:13px;margin:6px 0;color:#515a74}
+.test-payment div {display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.test-payment p[role=alert] {color:#ac3541}

@@ -1,0 +1,3 @@
+.staff-access .deal-row select {width:auto;max-width:100%}
+.warehouse-home .buyer-stats {grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.warehouse-home .buyer-box p {color:#59657c;margin:12px 0 20px}

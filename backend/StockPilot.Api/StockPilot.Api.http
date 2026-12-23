@@ -1,0 +1,15 @@
+@StockPilot.Api_HostAddress = http://localhost:5080
+
+GET {{StockPilot.Api_HostAddress}}/api/products
+Accept: application/json
+
+###
+
+POST {{StockPilot.Api_HostAddress}}/api/sales
+Content-Type: application/json
+
+{
+  "items": [
+    { "productId": 1, "quantity": 2 }
+  ]
+}

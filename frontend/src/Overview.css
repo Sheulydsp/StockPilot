@@ -1,0 +1,47 @@
+.ov {display:grid;gap:16px;padding-bottom:32px;font-size:13px;line-height:1.5;container-type:inline-size;grid-template-columns:minmax(0,1fr)}
+.ov button {background:white;color:inherit;text-align:left;border:none;padding:0;overflow-wrap:anywhere}
+.ov button:hover,.ov button:focus-visible {background:#f5f3ff;color:#5038af}
+.ov article,.ov-grid button {border:1px solid #e5e7ef;border-radius:14px;padding:20px;background:white;box-shadow:0 2px 4px #25366304;min-width:0}
+.ov-tools,.ov-line,.ov h2,.ov-dist,.ov-dist button,.ov-key {display:flex;align-items:center;gap:10px}
+.ov-tools,.ov-key {flex-wrap:wrap}
+.ov-tools div {margin-right:auto}
+.ov-tools label {text-transform:capitalize}
+.ov select,.ov input {padding:9px;color:inherit;background:white;border:1px solid #dddfe9;border-radius:8px;font:inherit}
+.ov small {display:block;color:#69758c;font-size:12px;font-weight:400}
+.ov-grid,.ov-actions,.ov-pairs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ov-grid button {font-weight:600;color:#56607b}
+.ov-grid strong {display:block;font-size:clamp(20px,3cqw,29px);letter-spacing:-.8px;color:#172441;margin:5px 0}
+.ov .ov-up {color:#087757}
+.ov .ov-down {color:#be3443}
+.ov h2 {font-size:15px;letter-spacing:-.25px;justify-content:space-between;margin:0 0 15px}
+.ov-actions button {display:flex;align-items:center;gap:9px}
+.ov-actions b {min-width:28px;padding:4px;border-radius:7px;background:#eff7f5;color:#167356;text-align:center}
+.ov-actions b.needed {color:#a64616;background:#fff0df}
+.ov .ov-note {color:#724725;padding:10px 12px;margin-top:16px;border-radius:7px;background:#fff7e9}
+.ov-pairs {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.ov-dist {justify-content:space-around;flex-wrap:wrap;margin-top:26px}
+.ov-dist>div:last-child {min-width:120px}
+.ov-ring,.ov-ring strong {display:grid;place-items:center;border-radius:50%}
+.ov-ring {width:126px;height:126px}
+.ov-ring strong {width:92px;height:92px;background:white;font-size:25px}
+.ov-dist button,.ov .ov-line {width:100%;padding:8px 0}
+.ov-dist b,.ov-line b,.ov-line small {margin-left:auto}
+.ov i {display:inline-block;width:9px;height:9px;border-radius:50%;background:#6854d8}
+.ov .ov-line {position:relative;padding:11px 0;border-bottom:1px solid #eff0f6;flex-wrap:wrap}
+.ov-line span {position:absolute;bottom:0;left:0;height:3px;border-radius:3px;background:#8674e8}
+.ov-key {font-size:12px;gap:6px}
+.ov-key i+i {margin-left:10px;background:#139278}
+.ov-trend {display:flex;height:140px;position:relative;margin:18px 0 10px;background:repeating-linear-gradient(#eef0f6 0 1px,transparent 1px 25%)}
+.ov-trend span {position:absolute;width:100%;border-top:1px solid #ccd1e1}
+.ov-trend button {position:relative;flex:1;background:none}
+.ov-trend b {position:absolute;width:min(33%,30px);right:52%;background:#6854d8;border-radius:3px}
+.ov-trend b+b,.ov-trend em {left:52%;background:#139278}
+.ov-trend em {position:absolute;color:#8c541b;background:none}
+@container (max-width:740px) {
+ .ov-pairs {grid-template-columns:minmax(0,1fr)}
+ .ov-grid,.ov-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ov-grid button,.ov article {padding:13px}
+ .ov-grid {gap:8px}
+ .ov-actions button {font-size:12px;gap:5px}
+}
+.ov-axis {display:flex;justify-content:space-between;color:#56607b;font-size:11px;margin-bottom:10px}

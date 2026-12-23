@@ -1,0 +1,33 @@
+.notification-center { position: relative; margin-left: auto; margin-right: 16px; }
+.bell { position: relative; display: grid; place-items: center; width: 36px; height: 36px; background: transparent; color: #515b70; border: none; border-radius: 50%; }
+.bell:hover, .bell[aria-expanded=true] { background: #efedff; color: #5145cf; }
+.return-count { min-width: 19px; padding: 0 5px; background: #ce304b; color: white; border: none; border-radius: 15px; font: 700 11px/19px system-ui; }
+.bell .return-count { position: absolute; top: -2px; right: -4px; }
+.return-nav { position: relative; }
+.side-count { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); }
+.side-count:hover { background: #9c1431; }
+.bell-panel, .bell-toast { z-index: 30; background: white; color: #242c41; border: 1px solid #e4e6ee; border-radius: 13px; box-shadow: 0 12px 36px #20294021; font-size: 13px; }
+.bell-panel { position: absolute; right: 0; top: 44px; width: min(352px, 92vw); max-height: 75dvh; overflow: auto; }
+.bell-panel header, .bell-panel footer, .bell-toast { display: flex; align-items: center; justify-content: space-between; }
+.bell-panel header, .bell-panel footer, .bell-panel p { padding: 14px 16px; }
+.bell-panel header { font-size: 15px; }
+.bell-panel small, .bell-toast small { display: block; color: #60697d; font-size: 11px; line-height: 1.6; }
+.bell-row, .bell-toast button { color: inherit; font-size: 13px; text-align: left; border: none; background: transparent; padding: 13px 16px; }
+.bell-row { width: 100%; border-top: 1px solid #edf0f5; }
+.bell-row.unread { background: #f6f5ff; box-shadow: inset 3px 0 #675aea; }
+.bell-row:hover { background: #eeecff; }
+.bell-toast { position: fixed; right: 18px; top: 72px; max-width: calc(100vw - 36px); border-left: 4px solid #655be5; }
+.bell-toast button:last-child { font-size: 18px; }
+.metrics .pending-metric { padding: 0; }
+.pending-metric button { display: block; width: 100%; height: 100%; background: transparent; border: 0; text-align: left; padding: 15px 16px 13px; border-radius: 9px; }
+.pending-metric button:hover { background: #f7f6ff; }
+.metrics .pending-metric span { color: #5346ba; }
+@media(min-width:1101px) { .metrics.admin-metrics { grid-template-columns: repeat(5, minmax(0,1fr)); } }
+@media(min-width:781px) and (max-width:1100px) { .metrics.admin-metrics { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media(max-width:780px) {
+  .side-count { top: 6px; right: -5px; }
+  .bell-panel { position: fixed; top: 58px; right: 10px; }
+  .notification-center { margin-right: 6px; }
+}
+@media(max-width:520px) { .notification-center + .health { display: none; } }
+.bell-row small { overflow-wrap: anywhere; }

@@ -1,0 +1,13 @@
+.deals form {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:end;margin:20px 0}
+.deals label {display:grid;gap:6px;font-weight:600;min-width:0}
+.deals input,.deals select,.coupon-box input {font:inherit;font-weight:400;color:#252d46;background:white;border:1px solid #dce0ec;border-radius:9px;width:100%;min-width:0;padding:10px}
+.deals input[name=code],.coupon-box input {text-transform:uppercase}
+.deals form button {min-height:43px}
+.deal-row {display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 0;border-top:1px solid #e3e6ef}
+.deal-row>div:first-child {flex:1;min-width:min(100%,210px)}
+.deal-row small {display:block;color:#656e85;margin-top:4px}
+.coupon-box {padding:14px 20px;font-size:14px}
+.coupon-box form {display:flex;gap:10px;flex-wrap:wrap}
+.coupon-box input {flex:1;min-width:min(100%,110px)}
+.coupon-box strong {color:#147059}
+.coupon-box [role=alert] {color:#a52337}

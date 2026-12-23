@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/backend/">
+    <Project Path="backend/StockPilot.Api/StockPilot.Api.csproj" />
+    <Project Path="backend/StockPilot.Application/StockPilot.Application.csproj" />
+    <Project Path="backend/StockPilot.Domain/StockPilot.Domain.csproj" />
+    <Project Path="backend/StockPilot.Infrastructure/StockPilot.Infrastructure.csproj" />
+    <Project Path="backend/StockPilot.Tests/StockPilot.Tests.csproj" />
+  </Folder>
+</Solution>
