@@ -57,6 +57,11 @@ builder.Services.AddHostedService<EmailOutboxWorker>();
 builder.Services.AddAuthorization();
 var connection = builder.Configuration.GetConnectionString("StockPilotDb")
     ?? throw new InvalidOperationException("Configure ConnectionStrings:StockPilotDb.");
+var demo = builder.Configuration.GetValue<bool>("Demo:Enabled");
+if (demo && (!builder.Environment.IsDevelopment() ||
+    new Npgsql.NpgsqlConnectionStringBuilder(connection).Database != "StockPilotDemo"))
+    throw new InvalidOperationException("Demo data requires Development and the StockPilotDemo database.");
+
 builder.Services.AddDbContext<AuthDbContext>(options =>
     options.UseNpgsql(connection, pg => pg.MigrationsHistoryTable("__EFMigrationsHistory", "auth")));
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
@@ -171,7 +176,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     else
         await database.Database.EnsureCreatedAsync();
 
-    if (!await database.Products.AnyAsync())
+    if (!demo && !await database.Products.AnyAsync())
     {
         database.Products.AddRange(
             new StockPilot.Domain.Products.Product("COF-001", "House Blend Coffee", 12.50m, 24, 5, "Medium roast, 1 lb bag"),
@@ -187,6 +192,7 @@ await using (var scope = app.Services.CreateAsyncScope())
         await authDatabase.Database.EnsureCreatedAsync();
     var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("AuthSeeder");
     await AuthSeeder.SeedAsync(scope.ServiceProvider, builder.Configuration, logger);
+    if (demo) await DemoSeeder.SeedAsync(database);
 }
 
 app.Run();
