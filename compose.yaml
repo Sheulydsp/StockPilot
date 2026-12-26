@@ -1,0 +1,43 @@
+name: stockpilot
+
+services:
+  db:
+    image: postgres:17
+    container_name: stockpilot-db
+    environment:
+      POSTGRES_DB: StockPilot
+      POSTGRES_USER: stockpilot
+      POSTGRES_PASSWORD: ${STOCKPILOT_DB_PASSWORD:?Run bash scripts/init-compose.sh first}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "stockpilot", "-d", "StockPilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: stockpilot:local
+    container_name: stockpilot-app
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Frontend__BaseUrl: http://localhost:8080
+      ConnectionStrings__StockPilotDb: "Host=db;Port=5432;Database=StockPilot;Username=stockpilot;Password=${STOCKPILOT_DB_PASSWORD:?Run bash scripts/init-compose.sh first}"
+      BootstrapAdmin__Email: ${STOCKPILOT_ADMIN_EMAIL:?Run bash scripts/init-compose.sh first}
+      BootstrapAdmin__Password: ${STOCKPILOT_ADMIN_PASSWORD:?Run bash scripts/init-compose.sh first}
+    volumes:
+      - keys:/home/app/.aspnet/DataProtection-Keys
+
+volumes:
+  data:
+    name: stockpilot-data
+  keys:
+    name: stockpilot-keys

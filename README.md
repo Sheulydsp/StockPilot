@@ -4,7 +4,7 @@
 
 ---
 
-[CI/CD and Azure staging guide](docs/ci-and-azure.md) · [GitHub Actions workflow](.github/workflows/stockpilot-ci-cd.yml)
+[Docker Compose learning lab](docs/docker-lab.md) · [CI/CD and Azure staging guide](docs/ci-and-azure.md) · [GitHub Actions workflow](.github/workflows/stockpilot-ci-cd.yml)
 
 ## Portfolio demo
 

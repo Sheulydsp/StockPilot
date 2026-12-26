@@ -22,4 +22,5 @@ COPY --from=backend-build /app/publish .
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 USER app
+RUN mkdir -p /home/app/.aspnet/DataProtection-Keys
 ENTRYPOINT ["dotnet", "StockPilot.Api.dll"]
