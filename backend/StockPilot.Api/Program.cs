@@ -1,3 +1,5 @@
+using StockPilot.Application.StockAlerts.Interfaces;
+using StockPilot.Application.StockAlerts.Services;
 using Microsoft.AspNetCore.SignalR;
 using StockPilot.Application.Common;
 using Microsoft.EntityFrameworkCore;
@@ -117,6 +119,8 @@ builder.Services.AddDbContext<InventoryDbContext>(options =>
     options.UseNpgsql(connection, pg => pg.MigrationsHistoryTable("__EFMigrationsHistory", "inventory")));
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IInventoryService, InventoryService>();
+builder.Services.AddScoped<IStockAlertRepository, StockAlertRepository>();
+builder.Services.AddScoped<IStockAlertService, StockAlertService>();
 builder.Services.AddScoped<ISaleRepository, SaleRepository>();
 builder.Services.AddScoped<IReturnRepository, ReturnRepository>();
 builder.Services.AddScoped<IReturnRequests, ReturnRepository>();
