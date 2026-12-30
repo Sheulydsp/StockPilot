@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using StockPilot.Application.Finance;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using StockPilot.Infrastructure.Persistence;
 
 namespace StockPilot.Tests.Api;
 
@@ -64,5 +67,94 @@ public sealed class ProfitApiTests
         Assert.Null(report.Months[1].Totals.NetMargin);
         Assert.Equal(0m, report.Months[2].Totals.NetProfit);
         Assert.Equal(-5m, report.Totals.NetProfit);
+    }
+
+    [Fact]
+    public async Task VoidExpense_RepeatedRequests_DoNotDuplicateAuditEntries()
+    {
+        // Arrange
+        using var factory = new StockPilotApiFactory();
+        using var client = factory.CreateClient();
+
+        var login = await client.PostAsJsonAsync(
+            "/api/auth/login",
+            new
+            {
+                email = "admin@example.test",
+                password = "AdminPassword123"
+            });
+
+        login.EnsureSuccessStatusCode();
+
+        const string url = "/api/analytics/profit";
+
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        var description = $"Electricity-{Guid.NewGuid():N}";
+
+        var createResponse = await client.PostAsJsonAsync(
+            $"{url}/expenses",
+            new
+            {
+                date = day,
+                description,
+                amount = 500m
+            });
+
+        createResponse.EnsureSuccessStatusCode();
+
+        var report = await client.GetFromJsonAsync<ProfitReport>(
+            $"{url}?from={day:yyyy-MM-dd}&to={day:yyyy-MM-dd}");
+
+        var expense = Assert.Single(
+    report!.Expenses,
+    e => e.Description == description);
+
+        // Act
+        var firstResponse = await client.PostAsync(
+            $"{url}/expenses/{expense.Id}/void",
+            null);
+
+        var secondResponse = await client.PostAsync(
+            $"{url}/expenses/{expense.Id}/void",
+            null);
+
+        // Assert HTTP responses
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            firstResponse.StatusCode);
+
+        Assert.Equal(
+            HttpStatusCode.NoContent,
+            secondResponse.StatusCode);
+
+        // Verify the database state
+        using var scope = factory.Services.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<InventoryDbContext>();
+
+        var savedExpense = await db.OperatingExpenses
+            .AsNoTracking()
+            .SingleAsync(e => e.Id == expense.Id);
+
+        Assert.True(savedExpense.Voided);
+
+        // Verify that only one void audit entry exists
+        var auditCount = await db.AuditEntries
+            .CountAsync(a =>
+                a.EntityType == "Expense" &&
+                a.EntityId == expense.Id &&
+                a.Action == "Expense voided");
+
+        Assert.Equal(1, auditCount);
+
+        // Verify that the expense is excluded from reporting
+        var updatedReport = await client.GetFromJsonAsync<ProfitReport>(
+            $"{url}?from={day:yyyy-MM-dd}&to={day:yyyy-MM-dd}");
+
+        Assert.DoesNotContain(
+            updatedReport!.Expenses,
+            e => e.Id == expense.Id);
     }
 }
