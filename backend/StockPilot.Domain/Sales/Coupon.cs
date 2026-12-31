@@ -22,10 +22,27 @@ public sealed class Coupon
         return discount;
     }
 
-    public void Redeem(Sale sale, decimal? expectedTotal)
+    public void ApplyAndValidate(
+    Sale sale,
+    decimal? expectedTotal)
     {
         sale.ApplyCoupon(this);
-        if (sale.Total != expectedTotal) throw new ArgumentException("The order total changed. Apply the coupon again.");
+
+        if (sale.Total != expectedTotal)
+        {
+            throw new ArgumentException(
+                "The order total changed. Apply the coupon again.");
+        }
+    }
+
+    public void RecordUse(Sale sale)
+    {
+        if (sale.CouponCode != Code)
+        {
+            throw new InvalidOperationException(
+                "This coupon was not applied to the sale.");
+        }
+
         Uses++;
     }
 }

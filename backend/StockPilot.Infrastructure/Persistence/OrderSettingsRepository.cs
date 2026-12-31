@@ -1,0 +1,28 @@
+using Microsoft.EntityFrameworkCore;
+using StockPilot.Application.Sales;
+using StockPilot.Domain.Sales;
+
+namespace StockPilot.Infrastructure.Persistence;
+
+public sealed class OrderSettingsRepository(
+    InventoryDbContext db) : IOrderSettingsRepository
+{
+    public async Task<Coupon?> GetCouponByCodeAsync(
+        string code,
+        CancellationToken cancellationToken)
+    {
+        return await db.Coupons.FindAsync(
+            [code],
+            cancellationToken);
+    }
+
+    public async Task<ShippingRates?> GetShippingRatesAsync(
+        CancellationToken cancellationToken)
+    {
+        return await db.ShippingRates
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                rate => rate.Id == 1,
+                cancellationToken);
+    }
+}
