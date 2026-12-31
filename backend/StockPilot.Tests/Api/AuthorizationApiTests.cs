@@ -62,7 +62,11 @@ public sealed class AuthorizationApiTests
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync("/api/sales", new { items = new[] { new { productId = 1, quantity = 1 } } })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync("/api/products/1", new
         {
-            sku = "TRY-001", name = "Unauthorized edit", description = "", unitPrice = 1m, reorderLevel = 0
+            sku = "TRY-001",
+            name = "Unauthorized edit",
+            description = "",
+            unitPrice = 1m,
+            reorderLevel = 0
         })).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync("/api/products/1/activation", new { isActive = false })).StatusCode);
     }
@@ -105,7 +109,12 @@ public sealed class AuthorizationApiTests
 
 public sealed class StockPilotApiFactory : WebApplicationFactory<Program>
 {
-    public StockPilot.Api.Services.ITestGateway? Gateway { get; init; }
+    public StockPilot.Application.Sales.ISalesService?
+        SalesService
+    { get; init; }
+    public StockPilot.Api.Services.ITestGateway?
+    Gateway
+    { get; init; }
     private readonly string _databaseDirectory = Directory.CreateTempSubdirectory("stockpilot-api-tests-").FullName;
 
     private readonly string? _postgres = Environment.GetEnvironmentVariable("STOCKPILOT_TEST_POSTGRES");
@@ -114,6 +123,11 @@ public sealed class StockPilotApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        if (SalesService is { } sales)
+        {
+            builder.ConfigureServices(services =>
+                services.AddScoped(_ => sales));
+        }
         if (Gateway != null) builder.ConfigureServices(services => services.AddSingleton(Gateway));
         if (!string.IsNullOrWhiteSpace(_postgres))
         {
@@ -141,7 +155,8 @@ public sealed class StockPilotApiFactory : WebApplicationFactory<Program>
         builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
             new Dictionary<string, string?>
             {
-                ["Stripe:SecretKey"] = "", ["Stripe:WebhookSecret"] = Gateway == null ? "" : "whsec_fixture",
+                ["Stripe:SecretKey"] = "",
+                ["Stripe:WebhookSecret"] = Gateway == null ? "" : "whsec_fixture",
                 ["BootstrapAdmin:Email"] = "admin@example.test",
                 ["BootstrapAdmin:Password"] = "AdminPassword123"
             }));
