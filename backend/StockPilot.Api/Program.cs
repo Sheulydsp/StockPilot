@@ -132,6 +132,7 @@ builder.Services.AddScoped<IProfitQueryService, ProfitQueryService>();
 builder.Services.AddScoped<IProfitWriteRepository, ProfitWriteRepository>();
 builder.Services.AddScoped<IProfitCommandService, ProfitCommandService>();
 builder.Services.AddScoped<ISaleRepository, SaleRepository>();
+builder.Services.AddScoped<IOrderSettingsRepository, OrderSettingsRepository>();
 builder.Services.AddScoped<IReturnRepository, ReturnRepository>();
 builder.Services.AddScoped<IReturnRequests, ReturnRepository>();
 builder.Services.AddScoped<ISalesService, SalesService>();
