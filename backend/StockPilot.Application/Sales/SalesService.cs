@@ -224,12 +224,25 @@ public sealed class SalesService(
                 nameof(items));
         }
 
-        // Combine duplicate products
+        // Combine duplicate products safely
         var requestedItems = items
             .GroupBy(item => item.ProductId)
-            .Select(group => new SaleLineCommand(
-                group.Key,
-                group.Sum(item => item.Quantity)))
+            .Select(group =>
+            {
+                var total = group.Sum(
+                    item => (long)item.Quantity);
+
+                if (total > int.MaxValue)
+                {
+                    throw new ArgumentException(
+                        "Combined quantity exceeds the allowed maximum.",
+                        nameof(items));
+                }
+
+                return new SaleLineCommand(
+                    group.Key,
+                    (int)total);
+            })
             .ToArray();
 
         var resolvedItems =

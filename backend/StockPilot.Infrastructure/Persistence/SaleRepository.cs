@@ -103,10 +103,22 @@ public sealed class SaleRepository(InventoryDbContext database, ICustomerUpdates
 
     public Task SaveChangesAsync(CancellationToken cancellationToken) => database.SaveChangesAsync(cancellationToken);
 
-    private async Task SaveWithConcurrencyCheckAsync(CancellationToken cancellationToken)
+    private async Task SaveWithConcurrencyCheckAsync(
+    CancellationToken cancellationToken)
     {
-        try { await database.SaveChangesAsync(cancellationToken); }
-        catch (DbUpdateConcurrencyException) { throw new StockConflictException(); }
+        try
+        {
+            await database.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+            when (ex.Entries.Any(entry => entry.Entity is Coupon))
+        {
+            throw new CouponConflictException();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new StockConflictException();
+        }
     }
 
     private static IQueryable<CustomerOrder> WithSaleLines(IQueryable<CustomerOrder> orders) => orders
