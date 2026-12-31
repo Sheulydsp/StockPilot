@@ -2,6 +2,7 @@ using StockPilot.Application.Products;
 using StockPilot.Application.Sales;
 using StockPilot.Domain.Products;
 using StockPilot.Application.Common;
+using Moq;
 
 namespace StockPilot.Tests.Sales;
 
@@ -13,7 +14,8 @@ public sealed class SalesServiceTests
         var product = CreateProduct(id: 7, price: 12.50m, stock: 5);
         var repository = new FakeProductRepository(product);
         var saleRepository = new FakeSaleRepository();
-        var service = new SalesService(repository, saleRepository);
+        var service = new SalesService(repository, saleRepository,
+                        Mock.Of<IOrderSettingsRepository>());
 
         var receipt = await service.CreateAsync(
             new CreateSaleCommand([new SaleLineCommand(7, 2)]), "admin-id", "admin@example.test", CancellationToken.None);
@@ -30,7 +32,8 @@ public sealed class SalesServiceTests
         var product = CreateProduct(id: 7, price: 12.50m, stock: 1);
         var repository = new FakeProductRepository(product);
         var saleRepository = new FakeSaleRepository();
-        var service = new SalesService(repository, saleRepository);
+        var service = new SalesService(repository, saleRepository,
+                        Mock.Of<IOrderSettingsRepository>());
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync(
             new CreateSaleCommand([new SaleLineCommand(7, 2)]), "admin-id", "admin@example.test", CancellationToken.None));
@@ -106,4 +109,6 @@ public sealed class SalesServiceTests
 
         public Task SaveOrderStatusChangeAsync(Domain.Sales.CustomerOrder order, string oldStatus, string actorId, string actorEmail, CancellationToken cancellationToken) => Task.CompletedTask;
     }
+
+
 }

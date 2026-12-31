@@ -36,11 +36,18 @@ public sealed class ConcurrentOrderTests
         await using var secondContext = new InventoryDbContext(options);
         var bothReadStock = new TwoPartyReadBarrier();
         var firstService = new SalesService(
-            new ReadBarrierProductRepository(new ProductRepository(firstContext), bothReadStock),
-            new SaleRepository(firstContext));
+    new ReadBarrierProductRepository(
+        new ProductRepository(firstContext),
+        bothReadStock),
+    new SaleRepository(firstContext),
+    new OrderSettingsRepository(firstContext));
+
         var secondService = new SalesService(
-            new ReadBarrierProductRepository(new ProductRepository(secondContext), bothReadStock),
-            new SaleRepository(secondContext));
+            new ReadBarrierProductRepository(
+                new ProductRepository(secondContext),
+                bothReadStock),
+            new SaleRepository(secondContext),
+            new OrderSettingsRepository(secondContext));
 
         var firstOrder = TryPlaceOrderAsync(firstService, "customer-one");
         var secondOrder = TryPlaceOrderAsync(secondService, "customer-two");
