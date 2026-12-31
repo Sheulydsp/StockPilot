@@ -774,4 +774,99 @@ public sealed class OrderPlacementTests
                 It.IsAny<CancellationToken>()),
             Times.Never());
     }
+
+    [Fact]
+    public async Task PlaceCustomerOrderAsync_CombinedQuantityExceedsIntMax_RejectsOrder()
+    {
+        // Arrange
+        var service = CreateService();
+
+        _settings
+            .Setup(x => x.GetShippingRatesAsync(
+                CancellationToken.None))
+            .ReturnsAsync(new ShippingRates
+            {
+                Standard = 5m
+            });
+
+        var command = new PlaceCustomerOrderCommand(
+            [
+                new SaleLineCommand(1, int.MaxValue),
+            new SaleLineCommand(1, 1)
+            ],
+            "Test Customer",
+            "1 Main Street",
+            "Oslo",
+            "0001",
+            ExpectedShippingFee: 5m);
+
+        // Act and Assert
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => service.PlaceCustomerOrderAsync(
+                command,
+                "customer-1",
+                "customer@example.com",
+                CancellationToken.None));
+
+        _products.VerifyNoOtherCalls();
+        _sales.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(int.MaxValue - 2)]
+    [InlineData(int.MaxValue - 1)]
+    public async Task PlaceCustomerOrderAsync_ValidCombinedQuantity_ReachesStockValidation(
+    int firstQuantity)
+    {
+        // Arrange
+        var service = CreateService();
+        var product = CreateProduct();
+
+        _settings
+            .Setup(x => x.GetShippingRatesAsync(
+                CancellationToken.None))
+            .ReturnsAsync(new ShippingRates
+            {
+                Standard = 5m
+            });
+
+        _products
+            .Setup(x => x.GetByIdAsync(
+                1,
+                CancellationToken.None))
+            .ReturnsAsync(product);
+
+        var command = new PlaceCustomerOrderCommand(
+            [
+                new SaleLineCommand(1, firstQuantity),
+            new SaleLineCommand(1, 1)
+            ],
+            "Test Customer",
+            "1 Main Street",
+            "Oslo",
+            "0001",
+            ExpectedShippingFee: 5m);
+
+        // Act
+        var exception =
+            await Assert.ThrowsAsync<InvalidOperationException>(
+                () => service.PlaceCustomerOrderAsync(
+                    command,
+                    "customer-1",
+                    "customer@example.com",
+                    CancellationToken.None));
+
+        // Assert
+        Assert.Contains("Not enough stock", exception.Message);
+
+        Assert.Equal(10, product.StockQuantity);
+
+        _products.Verify(
+            x => x.GetByIdAsync(
+                1,
+                CancellationToken.None),
+            Times.Once());
+
+        _sales.VerifyNoOtherCalls();
+    }
 }
