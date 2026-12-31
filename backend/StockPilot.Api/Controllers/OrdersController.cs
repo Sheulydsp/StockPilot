@@ -81,6 +81,14 @@ public sealed class OrdersController(
                 Status = StatusCodes.Status400BadRequest
             });
         }
+
+        catch (CouponConflictException exception)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Coupon changed",
+                detail: exception.Message);
+        }
         catch (StockConflictException exception)
         {
             return Conflict(new ProblemDetails

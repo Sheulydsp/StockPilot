@@ -1,4 +1,3 @@
-using StockPilot.Application.Products;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using StockPilot.Application.Sales;
@@ -46,7 +45,7 @@ public sealed class ConcurrentCouponTests
 
         // Different products isolate the coupon conflict from stock conflicts.
         await Checkout(first, coffee.Id, "alice");
-        await Assert.ThrowsAsync<StockConflictException>(
+        await Assert.ThrowsAsync<CouponConflictException>(
             () => Checkout(second, tea.Id, "bob"));
 
         // Read committed state without reusing either change tracker.
