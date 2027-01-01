@@ -1,26 +1,24 @@
 using StockPilot.Application.Products;
-using StockPilot.Domain.Products;
 using StockPilot.Domain.Sales;
 using StockPilot.Application.Common;
 
 namespace StockPilot.Application.Sales;
 
 public sealed class SalesService(
-    IProductRepository products,
+    ISaleProductLookup products,
     ISaleRepository sales,
     IOrderSettingsRepository orderSettings) : ISalesService
 {
-    private sealed record PreparedSale(
-        Sale Sale,
-        IReadOnlyList<(Product Product, int Quantity)> Items);
+
 
     public async Task<SaleReceiptDto> CreateAsync(
-        CreateSaleCommand command,
-        string actorId,
-        string actorEmail,
-        CancellationToken cancellationToken)
+    CreateSaleCommand command,
+    string actorId,
+    string actorEmail,
+    CancellationToken cancellationToken)
     {
-        var prepared = await BuildSaleAsync(
+        var prepared = await SalePreparationService.PrepareAsync(
+            products,
             command.Items,
             cancellationToken);
 
@@ -36,10 +34,10 @@ public sealed class SalesService(
     }
 
     public async Task<CustomerOrderDto> PlaceCustomerOrderAsync(
-        PlaceCustomerOrderCommand command,
-        string customerId,
-        string customerEmail,
-        CancellationToken cancellationToken)
+    PlaceCustomerOrderCommand command,
+    string customerId,
+    string customerEmail,
+    CancellationToken cancellationToken)
     {
         // Validate customer identity
         if (string.IsNullOrWhiteSpace(customerId))
@@ -71,15 +69,18 @@ public sealed class SalesService(
             ?? throw new InvalidOperationException(
                 "Shipping settings are unavailable.");
 
-        // Prepare sale and validate stock availability
-        var prepared = await BuildSaleAsync(
+        // Prepare sale using shared preparation logic
+        var prepared = await SalePreparationService.PrepareAsync(
+            products,
             command.Items,
             cancellationToken);
 
         var sale = prepared.Sale;
 
-        // Apply coupon discount
-        coupon?.ApplyAndValidate(sale, command.ExpectedTotal);
+        // Apply and validate coupon
+        coupon?.ApplyAndValidate(
+            sale,
+            command.ExpectedTotal);
 
         // Create customer order
         var order = sale.PlaceForCustomer(
@@ -90,8 +91,7 @@ public sealed class SalesService(
             command.City.Trim(),
             command.PostalCode.Trim());
 
-
-        // Calculate and validate shipping fee
+        // Validate shipping fee
         order.SelectDelivery(
             rates,
             command.ShippingMethod,
@@ -109,7 +109,7 @@ public sealed class SalesService(
         // Record coupon usage
         coupon?.RecordUse(sale);
 
-        // Persist the customer order
+        // Persist customer order
         await sales.AddCustomerOrderAndSaveAsync(
             sale,
             cancellationToken);
@@ -203,95 +203,7 @@ public sealed class SalesService(
         return ToOrderDto(order);
     }
 
-    private async Task<PreparedSale> BuildSaleAsync(
-        IReadOnlyList<SaleLineCommand> items,
-        CancellationToken cancellationToken)
-    {
-        // Validate empty order
-        if (items.Count == 0)
-        {
-            throw new ArgumentException(
-                "A sale needs at least one item.",
-                nameof(items));
-        }
 
-        // Validate product IDs and quantities
-        if (items.Any(item =>
-            item.ProductId <= 0 || item.Quantity <= 0))
-        {
-            throw new ArgumentException(
-                "Sale items must have a valid product and quantity.",
-                nameof(items));
-        }
-
-        // Combine duplicate products safely
-        var requestedItems = items
-            .GroupBy(item => item.ProductId)
-            .Select(group =>
-            {
-                var total = group.Sum(
-                    item => (long)item.Quantity);
-
-                if (total > int.MaxValue)
-                {
-                    throw new ArgumentException(
-                        "Combined quantity exceeds the allowed maximum.",
-                        nameof(items));
-                }
-
-                return new SaleLineCommand(
-                    group.Key,
-                    (int)total);
-            })
-            .ToArray();
-
-        var resolvedItems =
-            new List<(Product Product, int Quantity)>(
-                requestedItems.Length);
-
-        // Retrieve products and validate stock
-        foreach (var requested in requestedItems)
-        {
-            var product = await products.GetByIdAsync(
-                requested.ProductId,
-                cancellationToken);
-
-            if (product is null || !product.IsActive)
-            {
-                throw new KeyNotFoundException(
-                    $"Product {requested.ProductId} was not found.");
-            }
-
-            if (product.StockQuantity < requested.Quantity)
-            {
-                throw new InvalidOperationException(
-                    $"Not enough stock for {product.Name}.");
-            }
-
-            resolvedItems.Add((
-                product,
-                requested.Quantity));
-        }
-
-        // Prepare sale lines without changing inventory
-        var saleLines = new List<SaleLine>(
-            resolvedItems.Count);
-
-        foreach (var (product, quantity) in resolvedItems)
-        {
-            saleLines.Add(new SaleLine(
-                product.Id,
-                product.Sku,
-                product.Name,
-                quantity,
-                product.UnitPrice,
-                product.UnitCost));
-        }
-
-        return new PreparedSale(
-            new Sale(saleLines),
-            resolvedItems);
-    }
 
     private static void ReduceStock(PreparedSale prepared)
     {

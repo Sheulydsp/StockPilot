@@ -120,7 +120,13 @@ builder.Services.AddCors(options => options.AddPolicy("frontend", policy =>
     policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddDbContext<InventoryDbContext>(options =>
     options.UseNpgsql(connection, pg => pg.MigrationsHistoryTable("__EFMigrationsHistory", "inventory")));
-builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ProductRepository>();
+
+builder.Services.AddScoped<IProductRepository>(
+    sp => sp.GetRequiredService<ProductRepository>());
+
+builder.Services.AddScoped<ISaleProductLookup>(
+    sp => sp.GetRequiredService<ProductRepository>());
 builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IStockAlertRepository, StockAlertRepository>();
 builder.Services.AddScoped<IStockAlertService, StockAlertService>();

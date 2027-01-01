@@ -8,7 +8,7 @@ namespace StockPilot.Tests.Sales;
 
 public sealed class OrderPlacementTests
 {
-    private readonly Mock<IProductRepository> _products =
+    private readonly Mock<ISaleProductLookup> _products =
         new(MockBehavior.Strict);
 
     private readonly Mock<ISaleRepository> _sales =
@@ -16,6 +16,15 @@ public sealed class OrderPlacementTests
 
     private readonly Mock<IOrderSettingsRepository> _settings =
         new(MockBehavior.Strict);
+
+    private void SetupProductLookup(Product product)
+    {
+        _products
+            .Setup(x => x.GetByIdsAsync(
+                It.Is<IReadOnlyCollection<int>>(ids => ids.Count == 1 && ids.Contains(product.Id)),
+                CancellationToken.None))
+            .ReturnsAsync(new Dictionary<int, Product> { [product.Id] = product });
+    }
 
     private SalesService CreateService()
     {
@@ -159,11 +168,7 @@ public sealed class OrderPlacementTests
                 CancellationToken.None))
             .ReturnsAsync(rates);
 
-        _products
-            .Setup(x => x.GetByIdAsync(
-                1,
-                CancellationToken.None))
-            .ReturnsAsync(product);
+        SetupProductLookup(product);
 
         _sales
             .Setup(x => x.AddCustomerOrderAndSaveAsync(
@@ -256,11 +261,7 @@ public sealed class OrderPlacementTests
                 CancellationToken.None))
             .ReturnsAsync(rates);
 
-        _products
-            .Setup(x => x.GetByIdAsync(
-                1,
-                CancellationToken.None))
-            .ReturnsAsync(product);
+        SetupProductLookup(product);
 
         _sales
             .Setup(x => x.AddCustomerOrderAndSaveAsync(
@@ -307,11 +308,7 @@ public sealed class OrderPlacementTests
             Standard = 5m
         };
 
-        _products
-            .Setup(x => x.GetByIdAsync(
-                1,
-                CancellationToken.None))
-            .ReturnsAsync(product);
+        SetupProductLookup(product);
 
         _settings
             .Setup(x => x.GetShippingRatesAsync(
@@ -589,11 +586,7 @@ public sealed class OrderPlacementTests
                 CancellationToken.None))
             .ReturnsAsync(rates);
 
-        _products
-            .Setup(x => x.GetByIdAsync(
-                1,
-                CancellationToken.None))
-            .ReturnsAsync(product);
+        SetupProductLookup(product);
 
         var command = new PlaceCustomerOrderCommand(
             [new SaleLineCommand(1, 2)],
@@ -645,11 +638,7 @@ public sealed class OrderPlacementTests
                 Standard = 5m
             });
 
-        _products
-            .Setup(x => x.GetByIdAsync(
-                1,
-                CancellationToken.None))
-            .ReturnsAsync(product);
+        SetupProductLookup(product);
 
         var command = new PlaceCustomerOrderCommand(
             [new SaleLineCommand(1, requestedQuantity)],
@@ -696,11 +685,7 @@ public sealed class OrderPlacementTests
                 Standard = 5m
             });
 
-        _products
-            .Setup(x => x.GetByIdAsync(
-                1,
-                CancellationToken.None))
-            .ReturnsAsync(product);
+        SetupProductLookup(product);
 
         var command = new PlaceCustomerOrderCommand(
             [new SaleLineCommand(1, 2)],
@@ -830,11 +815,7 @@ public sealed class OrderPlacementTests
                 Standard = 5m
             });
 
-        _products
-            .Setup(x => x.GetByIdAsync(
-                1,
-                CancellationToken.None))
-            .ReturnsAsync(product);
+        SetupProductLookup(product);
 
         var command = new PlaceCustomerOrderCommand(
             [
@@ -862,8 +843,8 @@ public sealed class OrderPlacementTests
         Assert.Equal(10, product.StockQuantity);
 
         _products.Verify(
-            x => x.GetByIdAsync(
-                1,
+            x => x.GetByIdsAsync(
+                It.Is<IReadOnlyCollection<int>>(ids => ids.Count == 1 && ids.Contains(1)),
                 CancellationToken.None),
             Times.Once());
 

@@ -6,7 +6,9 @@ using StockPilot.Application.Common;
 
 namespace StockPilot.Infrastructure.Persistence;
 
-public sealed class ProductRepository(InventoryDbContext database) : IProductRepository
+public sealed class ProductRepository(
+    InventoryDbContext database)
+    : IProductRepository, ISaleProductLookup
 {
     public async Task<PagedResult<Product>> GetPageAsync(int page, int pageSize, string? search, string sortBy, bool descending, bool includeInactive, CancellationToken cancellationToken, CatalogFilter? filter = null)
     {
@@ -44,6 +46,19 @@ public sealed class ProductRepository(InventoryDbContext database) : IProductRep
                 group.Count(product => product.StockQuantity <= product.ReorderLevel)))
             .SingleOrDefaultAsync(cancellationToken);
         return summary ?? new InventorySummaryDto(0, 0, 0);
+    }
+
+    public async Task<IReadOnlyDictionary<int, Product>>
+    GetByIdsAsync(
+        IReadOnlyCollection<int> ids,
+        CancellationToken cancellationToken)
+    {
+        return await database.Products
+            .AsTracking()
+            .Where(p => ids.Contains(p.Id))
+            .ToDictionaryAsync(
+                p => p.Id,
+                cancellationToken);
     }
 
     public Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
