@@ -36,11 +36,11 @@ public sealed class ConcurrentOrderTests
         await using var secondContext = new InventoryDbContext(options);
         var bothReadStock = new TwoPartyReadBarrier();
         var firstService = new SalesService(
-    new ReadBarrierProductRepository(
-        new ProductRepository(firstContext),
-        bothReadStock),
-    new SaleRepository(firstContext),
-    new OrderSettingsRepository(firstContext));
+            new ReadBarrierProductRepository(
+                new ProductRepository(firstContext),
+                bothReadStock),
+            new SaleRepository(firstContext),
+            new OrderSettingsRepository(firstContext));
 
         var secondService = new SalesService(
             new ReadBarrierProductRepository(
@@ -88,21 +88,15 @@ public sealed class ConcurrentOrderTests
         }
     }
 
-    private sealed class ReadBarrierProductRepository(IProductRepository inner, TwoPartyReadBarrier barrier) : IProductRepository
+    private sealed class ReadBarrierProductRepository(
+        ISaleProductLookup inner, TwoPartyReadBarrier barrier) : ISaleProductLookup
     {
-        public Task ApplyCatalogAsync(Product product, CatalogChange change, CancellationToken token) => inner.ApplyCatalogAsync(product, change, token);
-        public Task<PagedResult<Product>> GetPageAsync(int page, int pageSize, string? search, string sortBy, bool descending, bool includeInactive, CancellationToken cancellationToken, CatalogFilter? filter = null) => inner.GetPageAsync(page, pageSize, search, sortBy, descending, includeInactive, cancellationToken, filter);
-        public Task<InventorySummaryDto> GetSummaryAsync(CancellationToken cancellationToken) => inner.GetSummaryAsync(cancellationToken);
-        public async Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken)
+        public async Task<IReadOnlyDictionary<int, Product>> GetByIdsAsync(
+            IReadOnlyCollection<int> ids, CancellationToken cancellationToken)
         {
-            var product = await inner.GetByIdAsync(id, cancellationToken);
-            if (product is not null) await barrier.WaitUntilBothReadAsync(cancellationToken);
-            return product;
+            var products = await inner.GetByIdsAsync(ids, cancellationToken);
+            await barrier.WaitUntilBothReadAsync(cancellationToken);
+            return products;
         }
-        public Task<bool> SkuExistsAsync(string sku, int? exceptProductId, CancellationToken cancellationToken) => inner.SkuExistsAsync(sku, exceptProductId, cancellationToken);
-        public Task AddAsync(Product product, CancellationToken cancellationToken) => inner.AddAsync(product, cancellationToken);
-        public Task SaveChangesAsync(CancellationToken cancellationToken) => inner.SaveChangesAsync(cancellationToken);
-        public Task SaveStockAdjustmentAsync(Product product, int stockBefore, string actorId, string actorEmail, CancellationToken cancellationToken) => inner.SaveStockAdjustmentAsync(product, stockBefore, actorId, actorEmail, cancellationToken);
-        public Task SaveProductChangeAsync(Product product, string action, string oldValue, string newValue, string actorId, string actorEmail, CancellationToken cancellationToken) => inner.SaveProductChangeAsync(product, action, oldValue, newValue, actorId, actorEmail, cancellationToken);
     }
 }

@@ -42,6 +42,34 @@ public sealed class SalesServiceTests
         Assert.Null(saleRepository.SavedSale);
     }
 
+    [Fact]
+    public async Task CreateAsync_LoadsDistinctProductsOnceAndCombinesQuantities()
+    {
+        var coffee = CreateProduct(7, 10m, 5);
+        var tea = new Product("TEA-002", "Tea", 4m, 5, 1);
+        typeof(Product).GetProperty(nameof(Product.Id))!.SetValue(tea, 8);
+        var lookup = new Mock<ISaleProductLookup>(MockBehavior.Strict);
+        lookup.Setup(x => x.GetByIdsAsync(
+                It.Is<IReadOnlyCollection<int>>(ids =>
+                    ids.Count == 2 && ids.Contains(7) && ids.Contains(8)),
+                CancellationToken.None))
+            .ReturnsAsync(new Dictionary<int, Product> { [8] = tea, [7] = coffee });
+        var service = new SalesService(lookup.Object, new FakeSaleRepository(),
+            Mock.Of<IOrderSettingsRepository>());
+
+        var receipt = await service.CreateAsync(
+            new CreateSaleCommand([new(7, 1), new(8, 1), new(7, 2)]),
+            "admin-id", "admin@example.test", CancellationToken.None);
+
+        Assert.Equal(34m, receipt.Total);
+        Assert.Equal(2, receipt.Items.Count);
+        Assert.Equal(3, Assert.Single(receipt.Items, item => item.Sku == coffee.Sku).Quantity);
+        Assert.Equal(2, coffee.StockQuantity);
+        Assert.Equal(4, tea.StockQuantity);
+        lookup.Verify(x => x.GetByIdsAsync(
+            It.IsAny<IReadOnlyCollection<int>>(), CancellationToken.None), Times.Once());
+    }
+
     private static Product CreateProduct(int id, decimal price, int stock)
     {
         var product = new Product("COF-001", "House Blend", price, stock, 1);
@@ -49,38 +77,12 @@ public sealed class SalesServiceTests
         return product;
     }
 
-    private sealed class FakeProductRepository(params Product[] initialProducts) : IProductRepository
+    private sealed class FakeProductRepository(params Product[] products) : ISaleProductLookup
     {
-        private readonly List<Product> _products = [.. initialProducts];
-
-        public Task ApplyCatalogAsync(Product product, CatalogChange change, CancellationToken token) => throw new NotSupportedException();
-        public Task<PagedResult<Product>> GetPageAsync(int page, int pageSize, string? search, string sortBy, bool descending, bool includeInactive, CancellationToken cancellationToken, CatalogFilter? filter = null)
-        {
-            var matches = _products.Where(product => string.IsNullOrWhiteSpace(search)
-                || product.Name.Contains(search, StringComparison.OrdinalIgnoreCase)
-                || product.Sku.Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray();
-            return Task.FromResult(new PagedResult<Product>(matches.Skip((page - 1) * pageSize).Take(pageSize).ToArray(), page, pageSize, matches.Length));
-        }
-
-        public Task<InventorySummaryDto> GetSummaryAsync(CancellationToken cancellationToken) =>
-            Task.FromResult(new InventorySummaryDto(_products.Count, _products.Sum(product => product.StockQuantity), _products.Count(product => product.IsLowStock)));
-
-        public Task<Product?> GetByIdAsync(int id, CancellationToken cancellationToken) =>
-            Task.FromResult(_products.SingleOrDefault(product => product.Id == id));
-
-        public Task<bool> SkuExistsAsync(string sku, int? exceptProductId, CancellationToken cancellationToken) =>
-            Task.FromResult(_products.Any(product => product.Sku == sku.Trim().ToUpperInvariant()
-                && (!exceptProductId.HasValue || product.Id != exceptProductId.Value)));
-
-        public Task AddAsync(Product product, CancellationToken cancellationToken)
-        {
-            _products.Add(product);
-            return Task.CompletedTask;
-        }
-
-        public Task SaveChangesAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-        public Task SaveStockAdjustmentAsync(Product product, int stockBefore, string actorId, string actorEmail, CancellationToken cancellationToken) => Task.CompletedTask;
-        public Task SaveProductChangeAsync(Product product, string action, string oldValue, string newValue, string actorId, string actorEmail, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task<IReadOnlyDictionary<int, Product>> GetByIdsAsync(
+            IReadOnlyCollection<int> ids, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyDictionary<int, Product>>(
+                products.Where(p => ids.Contains(p.Id)).ToDictionary(p => p.Id));
     }
 
     private sealed class FakeSaleRepository : ISaleRepository
