@@ -16,6 +16,7 @@ using StockPilot.Infrastructure.Persistence;
 using StockPilot.Application.Finance.Commands;
 using StockPilot.Application.Finance.Interfaces;
 using StockPilot.Application.Finance.Queries;
+using StockPilot.Application.Coupons;
 
 var builder = WebApplication.CreateBuilder(args);
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
@@ -139,6 +140,8 @@ builder.Services.AddScoped<IProfitWriteRepository, ProfitWriteRepository>();
 builder.Services.AddScoped<IProfitCommandService, ProfitCommandService>();
 builder.Services.AddScoped<ISaleRepository, SaleRepository>();
 builder.Services.AddScoped<IOrderSettingsRepository, OrderSettingsRepository>();
+builder.Services.AddScoped<ICouponRepository, CouponRepository>();
+builder.Services.AddScoped<ICouponService, CouponService>();
 builder.Services.AddScoped<IReturnRepository, ReturnRepository>();
 builder.Services.AddScoped<IReturnRequests, ReturnRepository>();
 builder.Services.AddScoped<ISalesService, SalesService>();
