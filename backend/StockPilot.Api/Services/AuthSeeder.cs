@@ -1,3 +1,4 @@
+using StockPilot.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using StockPilot.Api.Controllers;
 
@@ -28,20 +29,36 @@ public static class AuthSeeder
             return;
         }
 
-        var admin = await userManager.FindByEmailAsync(email);
-        if (admin is null)
+        var existing = await userManager.FindByEmailAsync(email);
+        if (existing is not null)
         {
-            admin = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
-            var createResult = await userManager.CreateAsync(admin, password);
-            if (!createResult.Succeeded)
-                throw new InvalidOperationException($"Could not create bootstrap admin: {string.Join(" ", createResult.Errors.Select(error => error.Description))}");
+            if (!await userManager.IsInRoleAsync(existing, StockPilotRoles.Admin))
+            {
+                logger.LogWarning(
+                    "Bootstrap skipped. The configured email belongs to a non-admin account. No roles were changed.");
+            }
+
+            return;
         }
 
-        if (!await userManager.IsInRoleAsync(admin, StockPilotRoles.Admin))
+        var db = services.GetRequiredService<AuthDbContext>();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        var admin = new IdentityUser
         {
-            var roleResult = await userManager.AddToRoleAsync(admin, StockPilotRoles.Admin);
-            if (!roleResult.Succeeded)
-                throw new InvalidOperationException($"Could not assign the admin role: {string.Join(" ", roleResult.Errors.Select(error => error.Description))}");
-        }
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true
+        };
+
+        var created = await userManager.CreateAsync(admin, password);
+        if (!created.Succeeded)
+            throw new InvalidOperationException("Could not create the bootstrap administrator.");
+
+        var assigned = await userManager.AddToRoleAsync(admin, StockPilotRoles.Admin);
+        if (!assigned.Succeeded)
+            throw new InvalidOperationException("Could not assign the administrator role.");
+
+        await transaction.CommitAsync();
     }
 }
