@@ -18,6 +18,7 @@ using StockPilot.Application.Finance.Interfaces;
 using StockPilot.Application.Finance.Queries;
 using StockPilot.Application.Coupons;
 using StockPilot.Application.Shipping;
+using StockPilot.Application.Categories;
 
 var builder = WebApplication.CreateBuilder(args);
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
@@ -122,6 +123,20 @@ builder.Services.AddCors(options => options.AddPolicy("frontend", policy =>
     policy.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddDbContext<InventoryDbContext>(options =>
     options.UseNpgsql(connection, pg => pg.MigrationsHistoryTable("__EFMigrationsHistory", "inventory")));
+
+// Category management
+builder.Services.AddScoped<
+    ICategoryRepository,
+    CategoryRepository>();
+
+builder.Services.AddScoped<
+    ICategoryService,
+    CategoryService>();
+
+// Product photo retrieval
+builder.Services.AddScoped<
+    IProductPhotoQuery,
+    ProductPhotoQuery>();
 builder.Services.AddScoped<ProductRepository>();
 
 builder.Services.AddScoped<IProductRepository>(
